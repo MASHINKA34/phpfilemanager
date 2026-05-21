@@ -170,6 +170,54 @@ function dir_size(string $dir): int {
 }
 
 // ============================================================
+// 3b. INLINE SVG ICONS (single source for PHP markup and JS)
+// ============================================================
+$ICONS = [
+    'folder'        => '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+    'folder-open'   => '<path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/>',
+    'folder-plus'   => '<path d="M12 10v6"/><path d="M9 13h6"/><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+    'file'          => '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>',
+    'file-text'     => '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+    'file-plus'     => '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M9 15h6"/><path d="M12 12v6"/>',
+    'image'         => '<rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+    'video'         => '<path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2" ry="2"/>',
+    'music'         => '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+    'package'       => '<path d="M16.5 9.4 7.5 4.21"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+    'upload'        => '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
+    'download'      => '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+    'refresh'       => '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+    'grid'          => '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+    'list'          => '<line x1="8" x2="21" y1="6" y2="6"/><line x1="8" x2="21" y1="12" y2="12"/><line x1="8" x2="21" y1="18" y2="18"/><line x1="3" x2="3.01" y1="6" y2="6"/><line x1="3" x2="3.01" y1="12" y2="12"/><line x1="3" x2="3.01" y1="18" y2="18"/>',
+    'search'        => '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+    'home'          => '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+    'moon'          => '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+    'sun'           => '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+    'logout'        => '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>',
+    'menu'          => '<line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/>',
+    'trash'         => '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>',
+    'scissors'      => '<circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/>',
+    'copy'          => '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+    'x'             => '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    'save'          => '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>',
+    'pencil'        => '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>',
+    'external'      => '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+    'more'          => '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+    'chevron-right' => '<path d="m9 18 6-6-6-6"/>',
+    'chevron-down'  => '<path d="m6 9 6 6 6-6"/>',
+    'alert'         => '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    'arrow-up'      => '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
+    'arrow-down'    => '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
+];
+
+function icon(string $name, int $size = 18): string {
+    global $ICONS;
+    $inner = $ICONS[$name] ?? '';
+    return '<svg class="ico" width="' . $size . '" height="' . $size . '" viewBox="0 0 24 24" '
+         . 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+         . 'stroke-linejoin="round" aria-hidden="true">' . $inner . '</svg>';
+}
+
+// ============================================================
 // 4. AJAX / ACTION HANDLER
 // ============================================================
 $action = $_REQUEST['action'] ?? $_REQUEST['do'] ?? '';
@@ -335,8 +383,9 @@ if ($action !== '') {
                     if ($src === false || $src === realpath(ROOT_DIR)) continue;
                     $name = basename($src);
                     $target = $absDest . DIRECTORY_SEPARATOR . $name;
-                    // avoid moving into self
-                    if (is_dir($src) && strncmp($absDest, $src, strlen($src)) === 0) continue;
+                    // avoid moving a directory into itself or its own subtree
+                    if (is_dir($src) && ($absDest === $src ||
+                        strncmp($absDest . DIRECTORY_SEPARATOR, $src . DIRECTORY_SEPARATOR, strlen($src) + 1) === 0)) continue;
                     if (file_exists($target)) {
                         $b = pathinfo($name, PATHINFO_FILENAME);
                         $e = pathinfo($name, PATHINFO_EXTENSION);
@@ -527,7 +576,7 @@ $USERNAME = $_SESSION['user'] ?? '';
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title><?= htmlspecialchars(APP_TITLE) ?></title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📁</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236c63ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z'/></svg>">
 <style>
 :root {
     --accent: #6c63ff;
@@ -581,6 +630,7 @@ body {
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; background: transparent; }
 a { color: var(--accent); text-decoration: none; }
+.ico { display: inline-block; flex-shrink: 0; vertical-align: middle; }
 
 /* ============== LOGIN ============== */
 .login-wrap {
@@ -604,7 +654,7 @@ a { color: var(--accent); text-decoration: none; }
     background: linear-gradient(135deg, var(--accent), #8b80ff);
     border-radius: 14px;
     display: grid; place-items: center;
-    font-size: 28px; margin-bottom: 16px;
+    color: #fff; margin-bottom: 16px;
     box-shadow: 0 8px 20px -6px var(--accent);
 }
 .login-card h1 { margin: 0 0 4px; font-size: 22px; }
@@ -656,7 +706,7 @@ a { color: var(--accent); text-decoration: none; }
     width: 32px; height: 32px;
     background: linear-gradient(135deg, var(--accent), #8b80ff);
     border-radius: 8px;
-    display: grid; place-items: center; font-size: 18px;
+    display: grid; place-items: center; color: #fff;
     box-shadow: 0 4px 10px -2px var(--accent);
 }
 .sidebar-title { font-weight: 600; font-size: 15px; }
@@ -679,8 +729,8 @@ a { color: var(--accent); text-decoration: none; }
 .tree-node:hover { background: var(--sidebar-hover); }
 .tree-node.active { background: var(--accent); color: white; }
 .tree-node .twisty {
-    width: 14px; opacity: .6; font-size: 10px;
-    text-align: center; flex-shrink: 0;
+    width: 14px; opacity: .6; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
 }
 .tree-node .icon { flex-shrink: 0; }
 .tree-node .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -742,10 +792,10 @@ a { color: var(--accent); text-decoration: none; }
     transition: var(--transition);
 }
 .search-box input:focus { background: var(--surface); border-color: var(--accent); }
-.search-box::before {
-    content: '🔍'; position: absolute;
-    left: 11px; top: 50%; transform: translateY(-50%);
-    opacity: .5; font-size: 12px;
+.search-box .ico {
+    position: absolute;
+    left: 10px; top: 50%; transform: translateY(-50%);
+    color: var(--text-muted); pointer-events: none;
 }
 .header-btn {
     width: 36px; height: 36px;
@@ -815,7 +865,7 @@ select.sort-select:focus { border-color: var(--accent); }
     position: relative;
 }
 .file-area.dragover::after {
-    content: '⬆ Drop files here';
+    content: 'Drop files here';
     position: absolute; inset: 8px;
     background: var(--accent-soft);
     border: 2px dashed var(--accent);
@@ -1095,7 +1145,7 @@ select.sort-select:focus { border-color: var(--accent); }
 <?php if (!logged_in()): ?>
 <div class="login-wrap">
     <form class="login-card" method="post">
-        <div class="login-logo">📁</div>
+        <div class="login-logo"><?= icon('folder', 28) ?></div>
         <h1><?= htmlspecialchars(APP_TITLE) ?></h1>
         <p>Sign in to continue</p>
         <?php if ($login_error): ?><div class="login-error"><?= htmlspecialchars($login_error) ?></div><?php endif; ?>
@@ -1111,7 +1161,7 @@ select.sort-select:focus { border-color: var(--accent); }
 <div class="app">
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-header">
-            <div class="sidebar-logo">📁</div>
+            <div class="sidebar-logo"><?= icon('folder', 18) ?></div>
             <div class="sidebar-title"><?= htmlspecialchars(APP_TITLE) ?></div>
         </div>
         <div class="sidebar-section">Directories</div>
@@ -1119,25 +1169,25 @@ select.sort-select:focus { border-color: var(--accent); }
         <div class="sidebar-footer">
             <div class="user-avatar"><?= strtoupper(htmlspecialchars(substr($USERNAME, 0, 1))) ?></div>
             <div class="name"><?= htmlspecialchars($USERNAME) ?></div>
-            <button class="icon-btn" id="themeBtn" title="Toggle theme">🌙</button>
-            <a class="icon-btn" href="?logout=1" title="Logout">⏻</a>
+            <button class="icon-btn" id="themeBtn" title="Toggle theme"></button>
+            <a class="icon-btn" href="?logout=1" title="Logout"><?= icon('logout', 16) ?></a>
         </div>
     </aside>
 
     <header class="header">
-        <button class="header-btn menu-toggle" id="menuToggle">☰</button>
+        <button class="header-btn menu-toggle" id="menuToggle"><?= icon('menu') ?></button>
         <nav class="breadcrumb" id="breadcrumb"></nav>
-        <div class="search-box"><input type="text" id="searchInput" placeholder="Search this folder..."></div>
+        <div class="search-box"><?= icon('search', 16) ?><input type="text" id="searchInput" placeholder="Search this folder..."></div>
     </header>
 
     <main class="main" id="main">
         <div class="toolbar">
-            <button class="btn btn-accent" id="uploadBtn">⬆ Upload</button>
+            <button class="btn btn-accent" id="uploadBtn"><?= icon('upload') ?> Upload</button>
             <input type="file" id="fileInput" multiple style="display:none">
-            <button class="btn" id="newFolderBtn">📁 New Folder</button>
-            <button class="btn" id="newFileBtn">📄 New File</button>
+            <button class="btn" id="newFolderBtn"><?= icon('folder-plus') ?> New Folder</button>
+            <button class="btn" id="newFileBtn"><?= icon('file-plus') ?> New File</button>
             <div class="divider"></div>
-            <button class="btn" id="refreshBtn" title="Refresh">⟳</button>
+            <button class="btn" id="refreshBtn" title="Refresh"><?= icon('refresh') ?></button>
             <div class="divider"></div>
             <select class="sort-select" id="sortSelect" title="Sort by">
                 <option value="name">Name</option>
@@ -1145,14 +1195,15 @@ select.sort-select:focus { border-color: var(--accent); }
                 <option value="mtime">Modified</option>
                 <option value="ext">Type</option>
             </select>
+            <button class="btn" id="sortDirBtn" title="Sort direction"></button>
             <div class="view-toggle">
-                <button id="viewGrid" title="Grid view">▦</button>
-                <button id="viewList" title="List view" class="active">☰</button>
+                <button id="viewGrid" title="Grid view"><?= icon('grid', 16) ?></button>
+                <button id="viewList" title="List view" class="active"><?= icon('list', 16) ?></button>
             </div>
             <div style="margin-left:auto;color:var(--text-muted);font-size:13px" id="folderStat"></div>
         </div>
         <div class="file-area" id="fileArea">
-            <div class="empty-state"><div class="icon">📂</div><h3>Loading...</h3></div>
+            <div class="empty-state"><div class="icon"><?= icon('folder-open', 56) ?></div><h3>Loading...</h3></div>
         </div>
     </main>
 </div>
@@ -1160,12 +1211,12 @@ select.sort-select:focus { border-color: var(--accent); }
 <div class="selection-bar" id="selBar">
     <span class="count" id="selCount">0</span>
     <button id="selAllBtn">Select all</button>
-    <button id="selDownloadBtn">⬇ Download</button>
-    <button id="selZipBtn">🗜 Zip</button>
-    <button id="selCutBtn">✂ Cut</button>
-    <button id="selCopyBtn">⎘ Copy</button>
-    <button id="selDeleteBtn" style="color:#fca5a5">🗑 Delete</button>
-    <button id="selClearBtn">✕</button>
+    <button id="selDownloadBtn"><?= icon('download', 16) ?> Download</button>
+    <button id="selZipBtn"><?= icon('package', 16) ?> Zip</button>
+    <button id="selCutBtn"><?= icon('scissors', 16) ?> Cut</button>
+    <button id="selCopyBtn"><?= icon('copy', 16) ?> Copy</button>
+    <button id="selDeleteBtn" style="color:#fca5a5"><?= icon('trash', 16) ?> Delete</button>
+    <button id="selClearBtn"><?= icon('x', 16) ?></button>
 </div>
 
 <div class="clipboard-indicator" id="clipIndicator">
@@ -1179,7 +1230,7 @@ select.sort-select:focus { border-color: var(--accent); }
     <div class="modal" id="modalContent">
         <div class="modal-head">
             <h3 id="modalTitle">Title</h3>
-            <button class="modal-close" data-close>✕</button>
+            <button class="modal-close" data-close><?= icon('x', 16) ?></button>
         </div>
         <div class="modal-body" id="modalBody"></div>
         <div class="modal-foot" id="modalFoot"></div>
@@ -1220,6 +1271,11 @@ const $$ = sel => document.querySelectorAll(sel);
 
 const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+const ICONS = <?= json_encode($ICONS) ?>;
+function icon(name, size = 18) {
+    return `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+}
+
 function fmtSize(b) {
     if (!b) return '—';
     const u = ['B','KB','MB','GB','TB']; let i=0; let n=b;
@@ -1236,15 +1292,15 @@ function fmtDate(ts) {
     return d.toLocaleDateString();
 }
 function iconFor(item) {
-    if (item.type === 'dir') return {icon:'📁', cls:'fk-dir'};
+    if (item.type === 'dir') return {name:'folder', cls:'fk-dir'};
     const ext = item.ext;
-    if (IMAGE_EXT.includes(ext)) return {icon:'🖼', cls:'fk-image'};
-    if (VIDEO_EXT.includes(ext)) return {icon:'🎬', cls:'fk-video'};
-    if (AUDIO_EXT.includes(ext)) return {icon:'🎵', cls:'fk-audio'};
-    if (ext === 'pdf') return {icon:'📕', cls:'fk-pdf'};
-    if (ext === 'zip') return {icon:'🗜', cls:'fk-archive'};
-    if (EDITABLE_EXT.includes(ext)) return {icon:'📄', cls:'fk-text'};
-    return {icon:'📎', cls:'fk-file'};
+    if (IMAGE_EXT.includes(ext)) return {name:'image', cls:'fk-image'};
+    if (VIDEO_EXT.includes(ext)) return {name:'video', cls:'fk-video'};
+    if (AUDIO_EXT.includes(ext)) return {name:'music', cls:'fk-audio'};
+    if (ext === 'pdf') return {name:'file-text', cls:'fk-pdf'};
+    if (ext === 'zip') return {name:'package', cls:'fk-archive'};
+    if (EDITABLE_EXT.includes(ext)) return {name:'file-text', cls:'fk-text'};
+    return {name:'file', cls:'fk-file'};
 }
 function isImage(it) { return it.type === 'file' && IMAGE_EXT.includes(it.ext) && it.ext !== 'svg'; }
 function rawUrl(p) { return '?action=raw&path=' + encodeURIComponent(p); }
@@ -1300,14 +1356,14 @@ function closeModal() {
     $('#modal').classList.remove('show');
     if (cmInstance) { cmInstance = null; }
 }
-$('#modal').addEventListener('click', e => { if (e.target === $('#modal') || e.target.dataset.close !== undefined) closeModal(); });
+$('#modal').addEventListener('click', e => { if (e.target === $('#modal') || e.target.closest('[data-close]')) closeModal(); });
 
 // ============================================================
 // Theme
 // ============================================================
 function applyTheme() {
     document.body.dataset.theme = state.theme;
-    $('#themeBtn').textContent = state.theme === 'dark' ? '☀' : '🌙';
+    $('#themeBtn').innerHTML = icon(state.theme === 'dark' ? 'sun' : 'moon', 18);
 }
 $('#themeBtn').addEventListener('click', () => {
     state.theme = state.theme === 'dark' ? 'light' : 'dark';
@@ -1324,7 +1380,7 @@ function renderBreadcrumb() {
     const parts = state.cwd ? state.cwd.split('/') : [];
     const home = document.createElement('a');
     home.className = 'crumb' + (parts.length === 0 ? ' current' : '');
-    home.textContent = '🏠 Home';
+    home.textContent = 'Home';
     home.onclick = () => navigate('');
     bc.appendChild(home);
     let acc = '';
@@ -1357,7 +1413,7 @@ async function renderTree() {
     root.innerHTML = '';
     const rootItem = document.createElement('div');
     rootItem.className = 'tree-node' + (state.cwd === '' ? ' active' : '');
-    rootItem.innerHTML = '<span class="twisty">▾</span><span class="icon">🏠</span><span class="label">Home</span>';
+    rootItem.innerHTML = `<span class="twisty">${icon('chevron-down', 14)}</span><span class="icon">${icon('home', 16)}</span><span class="label">Home</span>`;
     rootItem.onclick = () => navigate('');
     root.appendChild(rootItem);
     const children = document.createElement('div'); children.className = 'tree-children';
@@ -1373,10 +1429,10 @@ function renderTreeChildren(host, nodes, parentPath) {
         const node = document.createElement('div');
         node.className = 'tree-node' + (state.cwd === n.path ? ' active' : '');
         const expanded = treeState.expanded.has(n.path);
-        node.innerHTML = `<span class="twisty">${expanded ? '▾' : '▸'}</span><span class="icon">📁</span><span class="label">${escapeHtml(n.name)}</span>`;
+        node.innerHTML = `<span class="twisty">${icon(expanded ? 'chevron-down' : 'chevron-right', 14)}</span><span class="icon">${icon('folder', 16)}</span><span class="label">${escapeHtml(n.name)}</span>`;
         node.onclick = (e) => {
             // click twisty area = toggle, else navigate
-            if (e.target.classList.contains('twisty')) {
+            if (e.target.closest('.twisty')) {
                 if (treeState.expanded.has(n.path)) treeState.expanded.delete(n.path);
                 else treeState.expanded.add(n.path);
                 renderTree();
@@ -1417,7 +1473,7 @@ async function loadDir() {
         updateClipboardIndicator();
     } catch (e) {
         toast(e.message, 'error');
-        $('#fileArea').innerHTML = '<div class="empty-state"><div class="icon">⚠</div><h3>' + escapeHtml(e.message) + '</h3></div>';
+        $('#fileArea').innerHTML = '<div class="empty-state"><div class="icon">' + icon('alert', 56) + '</div><h3>' + escapeHtml(e.message) + '</h3></div>';
     }
 }
 
@@ -1445,8 +1501,8 @@ function renderFiles() {
     area.innerHTML = '';
     if (state.filtered.length === 0) {
         const empty = state.search
-            ? '<div class="empty-state"><div class="icon">🔍</div><h3>No matches</h3><p>Try a different search</p></div>'
-            : '<div class="empty-state"><div class="icon">📂</div><h3>This folder is empty</h3><p>Drag files here or click Upload</p></div>';
+            ? '<div class="empty-state"><div class="icon">' + icon('search', 56) + '</div><h3>No matches</h3><p>Try a different search</p></div>'
+            : '<div class="empty-state"><div class="icon">' + icon('folder-open', 56) + '</div><h3>This folder is empty</h3><p>Drag files here or click Upload</p></div>';
         area.innerHTML = empty;
         updateFolderStat();
         updateSelBar();
@@ -1488,7 +1544,7 @@ function buildCard(it) {
         icoEl.style.backgroundImage = `url("${rawUrl(it.path)}")`;
     } else {
         icoEl.className = 'file-icon ' + i.cls;
-        icoEl.textContent = i.icon;
+        icoEl.innerHTML = icon(i.name, 38);
     }
 
     const name = document.createElement('div'); name.className = 'filename'; name.textContent = it.name;
@@ -1518,7 +1574,7 @@ function renderList(host) {
 
         let iconHtml;
         if (isImage(it)) iconHtml = `<span class="file-icon" style="display:inline-block;width:20px;height:20px;border-radius:4px;background:url('${rawUrl(it.path)}') center/cover"></span>`;
-        else iconHtml = `<span class="file-icon ${i.cls}">${i.icon}</span>`;
+        else iconHtml = `<span class="file-icon ${i.cls}">${icon(i.name, 18)}</span>`;
 
         row.append(cb);
         const fn = document.createElement('div');
@@ -1531,7 +1587,7 @@ function renderList(host) {
         const date = document.createElement('span'); date.className = 'filedate'; date.textContent = fmtDate(it.mtime);
         row.append(size, type, date);
 
-        const ra = document.createElement('button'); ra.className = 'icon-btn row-action'; ra.textContent = '⋯';
+        const ra = document.createElement('button'); ra.className = 'icon-btn row-action'; ra.innerHTML = icon('more', 16);
         ra.onclick = (e) => { e.stopPropagation(); openCtxMenu(e, it); };
         ra.style.color = 'var(--text-muted)';
         row.appendChild(ra);
@@ -1632,29 +1688,29 @@ function openCtxMenu(e, it) {
     const sel = state.selection.size > 1 && state.selection.has(it.path);
     const opts = [];
     if (!sel) {
-        if (isFile) opts.push({l:'Open', i:'↗', a:() => openItem(it)});
-        if (isFile) opts.push({l:'Download', i:'⬇', a:() => window.location = downloadUrl(it.path)});
-        opts.push({l:'Rename', i:'✎', a:() => promptRename(it)});
+        if (isFile) opts.push({l:'Open', i:'external', a:() => openItem(it)});
+        if (isFile) opts.push({l:'Download', i:'download', a:() => window.location = downloadUrl(it.path)});
+        opts.push({l:'Rename', i:'pencil', a:() => promptRename(it)});
     }
-    opts.push({l:'Cut', i:'✂', a:() => { ensureSelection(it.path); state.clipboard = { mode:'cut', items:[...state.selection] }; updateClipboardIndicator(); }});
-    opts.push({l:'Copy', i:'⎘', a:() => { ensureSelection(it.path); state.clipboard = { mode:'copy', items:[...state.selection] }; updateClipboardIndicator(); }});
-    if (!sel && isFile && it.ext === 'zip') opts.push({l:'Extract', i:'📦', a:() => unzipItem(it)});
-    if (!sel && (EDITABLE_EXT.includes(it.ext) || it.type === 'file')) opts.push({l:'Edit', i:'✎', a:() => openEditor(it)});
+    opts.push({l:'Cut', i:'scissors', a:() => { ensureSelection(it.path); state.clipboard = { mode:'cut', items:[...state.selection] }; updateClipboardIndicator(); }});
+    opts.push({l:'Copy', i:'copy', a:() => { ensureSelection(it.path); state.clipboard = { mode:'copy', items:[...state.selection] }; updateClipboardIndicator(); }});
+    if (!sel && isFile && it.ext === 'zip') opts.push({l:'Extract', i:'package', a:() => unzipItem(it)});
+    if (!sel && (EDITABLE_EXT.includes(it.ext) || it.type === 'file')) opts.push({l:'Edit', i:'pencil', a:() => openEditor(it)});
     opts.push({sep:true});
-    opts.push({l:'Delete', i:'🗑', a:() => { ensureSelection(it.path); deleteSelected(); }, danger:true});
+    opts.push({l:'Delete', i:'trash', a:() => { ensureSelection(it.path); deleteSelected(); }, danger:true});
 
     menu.innerHTML = '';
     opts.forEach(o => {
         if (o.sep) { menu.appendChild(document.createElement('hr')); return; }
         const b = document.createElement('button');
         if (o.danger) b.className = 'danger';
-        b.innerHTML = `<span class="icon">${o.i}</span><span>${o.l}</span>`;
+        b.innerHTML = `<span class="icon">${icon(o.i, 16)}</span><span>${o.l}</span>`;
         b.onclick = () => { closeCtxMenu(); o.a(); };
         menu.appendChild(b);
     });
-    menu.style.left = Math.min(e.clientX, window.innerWidth - 220) + 'px';
-    menu.style.top = Math.min(e.clientY, window.innerHeight - menu.offsetHeight - 20) + 'px';
     menu.classList.add('show');
+    menu.style.left = Math.min(e.clientX, window.innerWidth - menu.offsetWidth - 12) + 'px';
+    menu.style.top = Math.min(e.clientY, window.innerHeight - menu.offsetHeight - 12) + 'px';
 }
 function closeCtxMenu() { $('#ctxMenu').classList.remove('show'); }
 document.addEventListener('click', e => { if (!e.target.closest('#ctxMenu')) closeCtxMenu(); });
@@ -1783,7 +1839,7 @@ function openPreview(it, kind) {
     else if (kind === 'video') body = `<div class="preview-area"><video controls autoplay src="${rawUrl(it.path)}"></video></div>`;
     else if (kind === 'audio') body = `<div class="preview-area" style="padding:60px"><audio controls autoplay src="${rawUrl(it.path)}" style="width:100%"></audio></div>`;
     else if (kind === 'pdf') body = `<div class="preview-area"><iframe src="${rawUrl(it.path)}"></iframe></div>`;
-    const dl = document.createElement('a'); dl.className = 'btn'; dl.textContent = '⬇ Download'; dl.href = downloadUrl(it.path);
+    const dl = document.createElement('a'); dl.className = 'btn'; dl.innerHTML = icon('download') + ' Download'; dl.href = downloadUrl(it.path);
     const close = document.createElement('button'); close.className = 'btn btn-accent'; close.textContent = 'Close'; close.onclick = closeModal;
     modal({ title: it.name, body, foot: [dl, close], large: true, bodyPadding: false });
 }
@@ -1816,7 +1872,7 @@ async function loadCodeMirror() {
     ]);
 }
 function loadJS(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
-function loadCSS(href) { return new Promise(res => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.onload = res; document.head.appendChild(l); }); }
+function loadCSS(href) { return new Promise(res => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.onload = res; l.onerror = res; document.head.appendChild(l); }); }
 
 function modeForExt(ext) {
     const m = {
@@ -1842,12 +1898,12 @@ async function openEditor(it) {
         const tb = document.createElement('div');
         tb.className = 'editor-toolbar';
         const path = document.createElement('span'); path.textContent = it.path; path.style.cssText = 'flex:1;color:var(--text-muted);font-size:12px;align-self:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
-        const saveBtn = document.createElement('button'); saveBtn.className = 'btn btn-accent'; saveBtn.textContent = '💾 Save';
+        const saveBtn = document.createElement('button'); saveBtn.className = 'btn btn-accent'; saveBtn.innerHTML = icon('save') + ' Save';
         const closeBtn = document.createElement('button'); closeBtn.className = 'btn'; closeBtn.textContent = 'Close';
         tb.append(path, saveBtn, closeBtn);
         const host = document.createElement('div'); host.className = 'editor-host';
         wrap.append(tb, host);
-        modal({ title: '✎ ' + it.name, body: wrap, foot: null, large: true, bodyPadding: false });
+        modal({ title: it.name, body: wrap, foot: null, large: true, bodyPadding: false });
 
         cmInstance = CodeMirror(host, {
             value: r.content,
@@ -1889,7 +1945,7 @@ function uploadFiles(fileList) {
     toSend.forEach(file => {
         const item = document.createElement('div');
         item.className = 'upload-item';
-        item.innerHTML = `<div class="name">⬆ ${escapeHtml(file.name)}</div><div class="bar"><div></div></div><div class="meta" style="font-size:11px;color:var(--text-muted);margin-top:4px">${fmtSize(file.size)}</div>`;
+        item.innerHTML = `<div class="name">${escapeHtml(file.name)}</div><div class="bar"><div></div></div><div class="meta" style="font-size:11px;color:var(--text-muted);margin-top:4px">${fmtSize(file.size)}</div>`;
         $('#uploads').appendChild(item);
         const bar = item.querySelector('.bar > div');
 
@@ -1913,18 +1969,18 @@ function uploadFiles(fileList) {
                     loadDir();
                 } else {
                     item.classList.add('error');
-                    item.querySelector('.name').textContent = '✕ ' + file.name + ' — ' + (j.error || 'rejected');
+                    item.querySelector('.name').textContent = file.name + ' — ' + (j.error || 'rejected');
                     setTimeout(() => item.remove(), 4000);
                 }
             } catch {
                 item.classList.add('error');
-                item.querySelector('.name').textContent = '✕ ' + file.name;
+                item.querySelector('.name').textContent = file.name;
                 setTimeout(() => item.remove(), 4000);
             }
         };
         xhr.onerror = () => {
             item.classList.add('error');
-            item.querySelector('.name').textContent = '✕ ' + file.name;
+            item.querySelector('.name').textContent = file.name;
             setTimeout(() => item.remove(), 4000);
         };
         xhr.send(fd);
@@ -1960,6 +2016,19 @@ function updateViewToggle() {
 updateViewToggle();
 $('#sortSelect').value = state.sort;
 $('#sortSelect').onchange = e => { state.sort = e.target.value; localStorage.setItem('fm_sort', state.sort); applyFilterSort(); renderFiles(); };
+
+function updateSortDirBtn() {
+    $('#sortDirBtn').innerHTML = icon(state.sortDir === 'asc' ? 'arrow-up' : 'arrow-down', 16);
+    $('#sortDirBtn').title = 'Sort ' + (state.sortDir === 'asc' ? 'ascending' : 'descending');
+}
+$('#sortDirBtn').onclick = () => {
+    state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+    localStorage.setItem('fm_sortdir', state.sortDir);
+    updateSortDirBtn();
+    applyFilterSort();
+    renderFiles();
+};
+updateSortDirBtn();
 
 $('#searchInput').oninput = e => { state.search = e.target.value.trim(); applyFilterSort(); renderFiles(); };
 
